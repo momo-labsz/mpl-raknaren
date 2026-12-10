@@ -35,4 +35,4 @@ export async function fillForm(page, values) {
   }
 }
 
-export const NUGGETS = { snittPerDag: '1,8', leveransdagar: '2', forpSt: '8', hyllstorlek: '18', faces: '3' };
+export const NUGGETS = { forpSt: '8', hyllstorlek: '18', faces: '3' };

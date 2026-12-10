@@ -7,6 +7,13 @@
 > shelf, default 2). The Mpl is typed directly into Parameterkontroll; UPPD TD works out
 > Täckdagar from it. Wherever this document says Täckdagar below, read Leveransdagar.
 
+> **Update 2 (2026-12-10), supersedes the calculation below:** Mpl = minimum presentation
+> lager. The store system orders in time, so the delivery arrives while the Mpl is still on
+> the shelf; it orders Hyllstorlek − Mpl rounded up to whole packs. Inputs are only Förp.St,
+> Hyllstorlek (or faces × djup), Faces and optional current Mpl. Rule: Mpl + delivery ≤
+> Hyllstorlek (exact when the gap is whole packs) and Mpl ≥ Faces; recommend the lowest.
+> Nuggets (8 / 18 / 3) → Mpl 10. Snitt/dag, Täckdagar and Leveransdagar are not used.
+
 ## Why
 
 In the store, the auto order refills a product when its stock drops to the

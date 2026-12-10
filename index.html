@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mpl-räknaren</title>
-  <meta name="claude:search" content="A phone calculator for setting a reorder point (Mpl) on a store shelf. You type average daily sales, days until delivery, pack size, shelf size and facings, and it shows the lowest Mpl that never overfills the shelf, with a shelf bar picture. Swedish interface in cold frost blues with large condensed numbers; also called an inventory or min-level calculator.">
+  <meta name="claude:search" content="A phone calculator for setting a reorder point (Mpl) on a store shelf. You type pack size, shelf size and facings, and it shows the lowest Mpl where every delivery fills the shelf exactly without overfilling it, with a shelf bar picture. Swedish interface in cold frost blues with large condensed numbers; also called an inventory or min-level calculator.">
   <meta name="description" content="Hitta en Mpl som aldrig ger överlager.">
   <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -22,16 +22,6 @@
     </header>
 
     <form class="form" id="form" autocomplete="off" novalidate>
-      <div class="field">
-        <label for="snittPerDag">Snitt/dag</label>
-        <input id="snittPerDag" inputmode="decimal" enterkeyhint="next" placeholder="1,8">
-        <small>sålt per dag i snitt</small>
-      </div>
-      <div class="field">
-        <label for="leveransdagar">Leveransdagar</label>
-        <input id="leveransdagar" inputmode="decimal" enterkeyhint="next" placeholder="2" value="2">
-        <small>dagar tills leveransen står på hyllan</small>
-      </div>
       <div class="field">
         <label for="forpSt">Förp.St</label>
         <input id="forpSt" inputmode="numeric" enterkeyhint="next" placeholder="8">

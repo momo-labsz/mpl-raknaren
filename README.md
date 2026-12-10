@@ -4,20 +4,23 @@
 
 ## Svenska
 
-**Vad den gör:** du skriver in Snitt/dag, Leveransdagar (dagar tills leveransen står på hyllan, normalt 2), Förp.St, Hyllstorlek (eller faces × djup) och Faces från Parameterkontroll. Appen räknar ut vilken Mpl som gör att leveransen alltid får plats på hyllan, utan att hyllan blir tom innan leveransen kommer.
+**Mpl = minimum presentation lager.** Systemet beställer i tid, så leveransen kommer medan Mpl fortfarande står på hyllan. Det beställer mellanskillnaden, Hyllstorlek − Mpl, **avrundat uppåt** till hela förpackningar.
+
+**Vad den gör:** du skriver in Förp.St, Hyllstorlek (eller faces × djup) och Faces från Parameterkontroll. Appen räknar ut vilken Mpl du ska skriva in.
 
 **Så väljs Mpl:**
 
-1. När saldot når Mpl beställs (Hyllstorlek − Mpl) ÷ Förp.St, **avrundat uppåt** till hela förpackningar.
-2. Medan man väntar säljs ungefär Snitt/dag × Leveransdagar.
-3. En Mpl godkänns bara om en hel leverans **får plats på hyllan även om inget säljs** medan man väntar, och det finns **minst en per face** kvar innan dess.
-4. Av de som godkänns väljs **den lägsta**, eftersom den tål långsamma dagar bäst. Alla som fungerar visas också.
+1. Mpl + leveransen måste **få plats på hyllan**. Det fungerar exakt när mellanskillnaden är hela förpackningar.
+2. Mpl måste vara **minst en per face**, så alla faces alltid har varor.
+3. Av de som fungerar väljs **den lägsta**. Alla som fungerar visas också.
+
+Skriv in Mpl i Parameterkontroll och tryck UPPD TD, så räknar systemet ut täckdagarna.
 
 Lägg till appen på hemskärmen: öppna länken i Chrome, välj ⋮, sedan **Lägg till på startskärmen**. Den fungerar sedan utan internet.
 
 ## English
 
-**What it does:** you type in the numbers from the store's Parameterkontroll screen, and it recommends the Mpl where every delivery fits on the shelf, while still leaving at least one item per face before the delivery arrives. Of the Mpls that work it picks the lowest, the safest on slow days, and lists the whole range.
+**What it does:** Mpl is the minimum presentation stock; the store system orders in time so the delivery arrives while the Mpl is still on the shelf, and it orders the gap up to the shelf size, rounded up to whole packs. You type pack size, shelf size and facings; the app recommends the lowest Mpl (at least one item per facing) where the delivery fills the shelf exactly, and lists every Mpl that works.
 
 ## Development
 

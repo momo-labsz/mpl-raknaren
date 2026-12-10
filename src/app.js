@@ -4,38 +4,25 @@ import { formatNumber, formatRanges, fill } from './format.js';
 
 const COPY = {
   heading: 'Rekommenderad Mpl',
-  headingLow: 'Bästa möjliga Mpl',
   packs: 'Beställer {n} förp ({st} st)',
-  before: 'Kvar före leverans: {x}',
+  before: 'Kvar när leveransen kommer: {x}',
   after: 'Efter leverans: {y} av {H}',
   range: 'Fungerar: Mpl {ranges}',
-  low: 'Hyllan kan bli nästan tom innan leveransen kommer.',
-  empty: 'Hyllan blir tom innan leveransen kommer.',
   impossible: 'Ingen Mpl undviker överlager med de här siffrorna.',
   fixShelf: 'Det skulle fungera med hyllstorlek {H}.',
   fixPack: 'Det skulle fungera med förp.st {P}.',
   errWhole: '{label} ska vara ett helt tal, 1 eller mer.',
-  errNumber: '{label} ska vara ett tal, t.ex. {ex}.',
   cmp: {
     ok: 'Nuvarande Mpl {m} fungerar.',
-    over: 'Nuvarande Mpl {m} → upp till {x} st kan hamna ovanför hyllan.',
-    empty: 'Nuvarande Mpl {m} → hyllan tar slut innan leveransen.',
-    low: 'Nuvarande Mpl {m} → hyllan nästan tom före leverans.',
+    over: 'Nuvarande Mpl {m} → {x} st hamnar ovanför hyllan.',
+    low: 'Nuvarande Mpl {m} → alla faces har inte varor när leveransen kommer.',
     invalid: 'Mpl måste vara mindre än hyllstorlek.',
   },
 };
 
-const FIELD_IDS = ['snittPerDag', 'leveransdagar', 'forpSt', 'hyllstorlek', 'faces'];
-const LABELS = {
-  snittPerDag: 'Snitt/dag', leveransdagar: 'Leveransdagar', forpSt: 'Förp.St', hyllstorlek: 'Hyllstorlek', faces: 'Faces',
-};
-const EXAMPLES = { snittPerDag: '1,8', leveransdagar: '2' };
-
-function errorText(key) {
-  return key in EXAMPLES
-    ? fill(COPY.errNumber, { label: LABELS[key], ex: EXAMPLES[key] })
-    : fill(COPY.errWhole, { label: LABELS[key] });
-}
+const FIELD_IDS = ['forpSt', 'hyllstorlek', 'faces'];
+const LABELS = { forpSt: 'Förp.St', hyllstorlek: 'Hyllstorlek', faces: 'Faces' };
+const errorText = (key) => fill(COPY.errWhole, { label: LABELS[key] });
 const $ = (id) => document.getElementById(id);
 const el = Object.fromEntries(
   [...FIELD_IDS, 'djup', 'nuvarandeMpl', 'useFacesDepth', 'depthBox', 'facesEcho',
@@ -66,7 +53,7 @@ function line(text, kind) {
 function drawShelf(inputs, e) {
   const H = inputs.hyllstorlek;
   const delivery = e.packs * inputs.forpSt;
-  const stock = Math.max(0, e.before);
+  const stock = e.mpl;
   const span = Math.max(H, stock + delivery);
   const pct = (n) => `${(n / span) * 100}%`;
   el.segStock.style.width = pct(stock);
@@ -123,10 +110,10 @@ function render() {
   } else {
     const e = r.recommended;
     el.recBody.hidden = false;
-    el.recHeading.textContent = r.status === 'ok' ? COPY.heading : COPY.headingLow;
+    el.recHeading.textContent = COPY.heading;
     el.recMpl.textContent = String(e.mpl);
     el.recLines.replaceChildren(
-      line(fill(COPY.before, { x: formatNumber(e.before) }), 'stock'),
+      line(fill(COPY.before, { x: e.mpl }), 'stock'),
       line(fill(COPY.packs, { n: e.packs, st: e.packs * inputs.forpSt }), 'delivery'),
       line(fill(COPY.after, { y: formatNumber(e.after), H: inputs.hyllstorlek }), 'edge'),
     );
@@ -134,8 +121,7 @@ function render() {
       ? fill(COPY.range, { ranges: formatRanges(r.working) }) : '';
     el.recRange.hidden = r.working.length <= 1;
     drawShelf(inputs, e);
-    const lowText = e.before <= 1e-9 ? COPY.empty : COPY.low;
-    showWarning(r.status === 'low' ? lowText : null, 'warn');
+    showWarning(null);
   }
 
   const current = parseNumber(el.nuvarandeMpl.value);
@@ -144,7 +130,7 @@ function render() {
     el.recCompare.hidden = false;
     el.recCompare.dataset.verdict = c.verdict;
     el.recCompare.textContent = fill(COPY.cmp[c.verdict], {
-      m: current, x: formatNumber(Math.ceil(c.overBy - 1e-9)),
+      m: current, x: c.overBy,
     });
   }
 }
