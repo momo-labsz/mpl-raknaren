@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mpl-räknaren</title>
+  <meta name="description" content="Hitta en Mpl som aldrig ger överlager.">
+  <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="masthead">
+      <h1>Mpl-räknaren</h1>
+      <p>Hitta en Mpl som aldrig ger överlager.</p>
+    </header>
+
+    <form class="form" id="form" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="snittPerDag">Snitt/dag</label>
+        <input id="snittPerDag" inputmode="decimal" enterkeyhint="next" placeholder="1,8">
+        <small>sålt per dag i snitt</small>
+      </div>
+      <div class="field">
+        <label for="tackdagar">Täckdagar</label>
+        <input id="tackdagar" inputmode="decimal" enterkeyhint="next" placeholder="3">
+        <small>dagar tills leveransen står på hyllan</small>
+      </div>
+      <div class="field">
+        <label for="forpSt">Förp.St</label>
+        <input id="forpSt" inputmode="numeric" enterkeyhint="next" placeholder="8">
+        <small>styck per förpackning</small>
+      </div>
+      <div class="field">
+        <label for="faces">Faces</label>
+        <input id="faces" inputmode="numeric" enterkeyhint="next" placeholder="3">
+        <small>rader bredvid varandra</small>
+      </div>
+
+      <div class="field field--wide shelf-size">
+        <label for="hyllstorlek">Hyllstorlek</label>
+        <div class="shelf-size__row">
+          <input id="hyllstorlek" inputmode="numeric" enterkeyhint="next" placeholder="18">
+          <div class="depth" id="depthBox" hidden>
+            <span class="times" aria-hidden="true">=</span>
+            <span class="depth__calc"><span id="facesEcho">faces</span> ×</span>
+            <input id="djup" inputmode="numeric" enterkeyhint="next" placeholder="djup" aria-label="Djup">
+          </div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="useFacesDepth">
+          <span>Räkna från faces × djup</span>
+        </label>
+      </div>
+
+      <div class="field field--wide">
+        <label for="nuvarandeMpl">Nuvarande Mpl <span class="optional">valfritt</span></label>
+        <input id="nuvarandeMpl" inputmode="numeric" enterkeyhint="done" placeholder="6">
+      </div>
+    </form>
+
+    <section class="result" id="result" aria-live="polite">
+      <p class="result__empty" id="recEmpty">Fyll i siffrorna ovan så räknar jag ut bästa Mpl.</p>
+      <div class="result__body" id="recBody" hidden>
+        <div class="result__head">
+          <h2 id="recHeading">Rekommenderad Mpl</h2>
+          <output class="result__mpl" id="recMpl"></output>
+        </div>
+        <div class="shelf" id="shelf" aria-hidden="true">
+          <div class="shelf__track">
+            <span class="shelf__seg shelf__seg--stock" id="segStock"></span>
+            <span class="shelf__seg shelf__seg--delivery" id="segDelivery"></span>
+          </div>
+          <span class="shelf__edge" id="shelfEdge"></span>
+        </div>
+        <ul class="result__lines" id="recLines"></ul>
+        <p class="result__range" id="recRange"></p>
+      </div>
+      <p class="result__warning" id="recWarning" hidden></p>
+      <p class="result__compare" id="recCompare" hidden></p>
+    </section>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
