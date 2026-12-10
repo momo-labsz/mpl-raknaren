@@ -20,7 +20,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE)
+    // cache: 'reload' skips the browser's HTTP cache, so an update never stores stale files
+    .then((c) => c.addAll(FILES.map((u) => new Request(new URL(u, self.location.href), { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

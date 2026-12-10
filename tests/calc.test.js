@@ -89,3 +89,22 @@ test('compareCurrent verdicts', () => {
   assert.equal(compareCurrent(nuggets, 18).verdict, 'invalid');
   assert.equal(compareCurrent(nuggets, 18).evaluation, null);
 });
+
+test('empty shelf cannot go below zero: high sales + small shelf is impossible', () => {
+  // shelf runs empty while waiting, then 8 arrive on a 6-item shelf → 2 above it
+  const r = recommend(inp(1.8, 3, 8, 6, 3));
+  assert.equal(r.status, 'impossible');
+});
+
+test('after delivery counts from an empty shelf, never from negative stock', () => {
+  const e = evaluateMpl(inp(10, 3, 8, 18, 3), 10);
+  assert.ok(near(e.after, 8));
+  assert.ok(near(evaluateMpl(nuggets, 0).after, 24));
+  assert.equal(compareCurrent(nuggets, 0).verdict, 'over');
+});
+
+test('a number still being typed ("1," / "2.") counts as missing, not an error', () => {
+  const r = validateInputs({ snittPerDag: '1,', tackdagar: '3', forpSt: '8', hyllstorlek: '18', faces: '2.' });
+  assert.deepEqual(r.missing, ['snittPerDag', 'faces']);
+  assert.deepEqual(r.errors, []);
+});

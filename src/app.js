@@ -13,7 +13,8 @@ const COPY = {
   impossible: 'Ingen Mpl undviker överlager med de här siffrorna.',
   fixShelf: 'Det skulle fungera med hyllstorlek {H}.',
   fixPack: 'Det skulle fungera med förp.st {P}.',
-  errors: 'Förp.St, Hyllstorlek och Faces måste vara hela tal, och alla siffror positiva.',
+  errWhole: '{label} ska vara ett helt tal, 1 eller mer.',
+  errNumber: '{label} ska vara ett tal, t.ex. {ex}.',
   cmp: {
     ok: 'Nuvarande Mpl {m} fungerar.',
     over: 'Nuvarande Mpl {m} → {x} st hamnar ovanför hyllan.',
@@ -24,6 +25,16 @@ const COPY = {
 };
 
 const FIELD_IDS = ['snittPerDag', 'tackdagar', 'forpSt', 'hyllstorlek', 'faces'];
+const LABELS = {
+  snittPerDag: 'Snitt/dag', tackdagar: 'Täckdagar', forpSt: 'Förp.St', hyllstorlek: 'Hyllstorlek', faces: 'Faces',
+};
+const EXAMPLES = { snittPerDag: '1,8', tackdagar: '3' };
+
+function errorText(key) {
+  return key in EXAMPLES
+    ? fill(COPY.errNumber, { label: LABELS[key], ex: EXAMPLES[key] })
+    : fill(COPY.errWhole, { label: LABELS[key] });
+}
 const $ = (id) => document.getElementById(id);
 const el = Object.fromEntries(
   [...FIELD_IDS, 'djup', 'nuvarandeMpl', 'useFacesDepth', 'depthBox', 'facesEcho',
@@ -92,7 +103,8 @@ function render() {
   if (!v.ok) {
     el.recBody.hidden = true;
     el.recEmpty.hidden = v.errors.length > 0;
-    showWarning(v.errors.length ? COPY.errors : null, 'error');
+    const msgs = v.errors.map(errorText);
+    showWarning(msgs[0] ?? null, 'error', msgs.slice(1));
     return;
   }
 

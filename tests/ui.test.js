@@ -58,3 +58,17 @@ test('shelf smaller than a pack shows impossible and a fix', async () => {
   assert.ok(t.includes('Det skulle fungera med hyllstorlek 9.'), t);
   assert.ok(t.includes('Det skulle fungera med förp.st 5.'), t);
 });
+
+test('typing "1," on the way to "1,8" keeps the empty text, no error', async () => {
+  await fillForm(page, { ...NUGGETS, snittPerDag: '1,' });
+  assert.ok((await text('#result')).includes(EMPTY));
+});
+
+test('a bad field is named in the error', async () => {
+  await fillForm(page, { ...NUGGETS, snittPerDag: '-1' });
+  const t = await text('#result');
+  assert.ok(t.includes('Snitt/dag ska vara ett tal, t.ex. 1,8.'), t);
+  assert.ok(!t.includes('Förp.St'), t);
+  await fillForm(page, { ...NUGGETS, forpSt: '8,5' });
+  assert.ok((await text('#result')).includes('Förp.St ska vara ett helt tal, 1 eller mer.'));
+});

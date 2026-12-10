@@ -23,7 +23,8 @@ export function validateInputs(raw) {
   const inputs = {};
   for (const key of FIELDS) {
     const text = String(raw[key] ?? '').trim();
-    if (text === '') { missing.push(key); continue; }
+    // empty, or a number still being typed ("1,") → not filled in yet
+    if (text === '' || /^\d+[.,]$/.test(text)) { missing.push(key); continue; }
     const n = parseNumber(text);
     if (n === null || (WHOLE.has(key) && (!Number.isInteger(n) || n < 1))) {
       errors.push(key);
@@ -41,7 +42,8 @@ export function evaluateMpl(inputs, mpl) {
   const sold = snittPerDag * tackdagar;
   const packs = Math.ceil((hyllstorlek - mpl) / forpSt);
   const before = mpl - sold;
-  const after = before + packs * forpSt;
+  // a shelf can't hold less than nothing: if it ran empty, the delivery lands on an empty shelf
+  const after = Math.max(0, before) + packs * forpSt;
   return {
     mpl,
     packs,

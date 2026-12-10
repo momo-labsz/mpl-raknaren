@@ -53,7 +53,7 @@ For every possible Mpl `m` from 0 to Hyllstorlek − 1:
 
 - `packs = ceil((Hyllstorlek − m) / Förp.St)`
 - `before = m − sold`: on the shelf when the delivery arrives
-- `after = before + packs × Förp.St`: on the shelf right after the delivery
+- `after = max(0, before) + packs × Förp.St`: on the shelf right after the delivery (a shelf that ran empty counts as 0, not negative)
 
 Rules:
 
