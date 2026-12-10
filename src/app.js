@@ -8,21 +8,30 @@ const COPY = {
   before: 'Kvar när leveransen kommer: {x}',
   after: 'Efter leverans: {y} av {H}',
   range: 'Fungerar: Mpl {ranges}',
+  days: 'Mpl räcker ca {d} {unit}',
+  minSales: 'Mpl behöver vara minst {n} för att räcka en dags försäljning.',
+  minFaces: 'Mpl behöver vara minst {n}, en per face.',
   impossible: 'Ingen Mpl undviker överlager med de här siffrorna.',
   fixShelf: 'Det skulle fungera med hyllstorlek {H}.',
   fixPack: 'Det skulle fungera med förp.st {P}.',
   errWhole: '{label} ska vara ett helt tal, 1 eller mer.',
+  errNumber: '{label} ska vara ett tal, t.ex. {ex}.',
   cmp: {
     ok: 'Nuvarande Mpl {m} fungerar.',
     over: 'Nuvarande Mpl {m} → {x} st hamnar ovanför hyllan.',
     low: 'Nuvarande Mpl {m} → alla faces har inte varor när leveransen kommer.',
+    sales: 'Nuvarande Mpl {m} → räcker inte en dags försäljning.',
     invalid: 'Mpl måste vara mindre än hyllstorlek.',
   },
 };
 
-const FIELD_IDS = ['forpSt', 'hyllstorlek', 'faces'];
-const LABELS = { forpSt: 'Förp.St', hyllstorlek: 'Hyllstorlek', faces: 'Faces' };
-const errorText = (key) => fill(COPY.errWhole, { label: LABELS[key] });
+const FIELD_IDS = ['snittPerDag', 'forpSt', 'hyllstorlek', 'faces'];
+const LABELS = {
+  snittPerDag: 'Snitt/dag', forpSt: 'Förp.St', hyllstorlek: 'Hyllstorlek', faces: 'Faces',
+};
+const errorText = (key) => (key === 'snittPerDag'
+  ? fill(COPY.errNumber, { label: LABELS[key], ex: '1,8' })
+  : fill(COPY.errWhole, { label: LABELS[key] }));
 const $ = (id) => document.getElementById(id);
 const el = Object.fromEntries(
   [...FIELD_IDS, 'djup', 'nuvarandeMpl', 'useFacesDepth', 'depthBox', 'facesEcho',
@@ -106,17 +115,23 @@ function render() {
       r.fix.hyllstorlek && fill(COPY.fixShelf, { H: r.fix.hyllstorlek }),
       r.fix.forpSt && fill(COPY.fixPack, { P: r.fix.forpSt }),
     ].filter(Boolean);
-    showWarning(COPY.impossible, 'over', fixes);
+    const why = fill(r.minReason === 'sales' ? COPY.minSales : COPY.minFaces, { n: r.minMpl });
+    showWarning(COPY.impossible, 'over', [why, ...fixes]);
   } else {
     const e = r.recommended;
     el.recBody.hidden = false;
     el.recHeading.textContent = COPY.heading;
     el.recMpl.textContent = String(e.mpl);
-    el.recLines.replaceChildren(
+    const lines = [
       line(fill(COPY.before, { x: e.mpl }), 'stock'),
       line(fill(COPY.packs, { n: e.packs, st: e.packs * inputs.forpSt }), 'delivery'),
       line(fill(COPY.after, { y: formatNumber(e.after), H: inputs.hyllstorlek }), 'edge'),
-    );
+    ];
+    if (inputs.snittPerDag > 0) {
+      const d = formatNumber(e.mpl / inputs.snittPerDag);
+      lines.push(line(fill(COPY.days, { d, unit: d === '1' ? 'dag' : 'dagar' }), 'days'));
+    }
+    el.recLines.replaceChildren(...lines);
     el.recRange.textContent = r.working.length > 1
       ? fill(COPY.range, { ranges: formatRanges(r.working) }) : '';
     el.recRange.hidden = r.working.length <= 1;

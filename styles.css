@@ -186,6 +186,7 @@ input.is-computed { background: transparent; border-style: dashed; }
 .line::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 4px; }
 .line--stock::before { background: var(--stock); }
 .line--delivery::before { background: var(--delivery); }
+.line--days { color: var(--muted); font-size: 16px; }
 .line--edge::before { width: 3px; margin: 0 5.5px; height: 18px; border-radius: 2px; background: var(--ink); }
 
 .result__range {
@@ -209,7 +210,8 @@ input.is-computed { background: transparent; border-style: dashed; }
 .result__compare[data-verdict="ok"] { border-left-color: var(--stock); }
 .result__compare[data-verdict="over"] { border-left-color: var(--over); }
 .result__compare[data-verdict="empty"],
-.result__compare[data-verdict="low"] { border-left-color: var(--warn); }
+.result__compare[data-verdict="low"],
+.result__compare[data-verdict="sales"] { border-left-color: var(--warn); }
 
 [hidden] { display: none !important; }
 

@@ -1,5 +1,5 @@
 // Offline support: keep every app file in a cache, serve from it first.
-const CACHE = 'mpl-v1';
+const CACHE = 'mpl-v2';
 const FILES = [
   './',
   'index.html',

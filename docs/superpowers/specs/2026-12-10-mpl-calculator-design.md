@@ -1,6 +1,6 @@
 # Mpl calculator — design
 
-*Short design, 2026-12-10. Status: waiting for approval.*
+*Short design, 2026-12-10. Status: built; the updates below change it.*
 
 > **Update 2026-12-10:** Täckdagar is a store setting (how many days of sales the Mpl covers),
 > not the delivery time. The input is now **Leveransdagar** (days until the delivery is on the
@@ -13,6 +13,17 @@
 > Hyllstorlek (or faces × djup), Faces and optional current Mpl. Rule: Mpl + delivery ≤
 > Hyllstorlek (exact when the gap is whole packs) and Mpl ≥ Faces; recommend the lowest.
 > Nuggets (8 / 18 / 3) → Mpl 10. Snitt/dag, Täckdagar and Leveransdagar are not used.
+
+> **Update 3 (2026-12-10), sales added at the store manager's request** ("if we sell more than
+> 3 a day, the Mpl must be higher than 3"): **Snitt/dag** is an input again. The Mpl must cover
+> at least one day's sales, so the minimum is `max(Faces, ceil(Snitt/dag))`. The rule is
+> otherwise unchanged: recommend the lowest `Mpl = Hyllstorlek − k × Förp.St` (k ≥ 1) that is at
+> or above the minimum, and list the others. The card adds "Mpl räcker ca X dagar" (Mpl ÷
+> Snitt/dag). When none works, it says which minimum blocks it (sales or faces) and gives the
+> fix: Hyllstorlek = minimum + Förp.St, or Förp.St = Hyllstorlek − minimum when that is smaller
+> than the pack. Examples: nuggets 1,8 / 8 / 18 / 3 → Mpl 10 (lasts ca 5,6 days);
+> 3,5 / 15 / 18 / 2 → none works (needs at least 4; Hyllstorlek 19 or Förp.St 14 would);
+> 12 / 10 / 30 / 3 → Mpl 20. Täckdagar and Leveransdagar are still not used.
 
 ## Why
 
