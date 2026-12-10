@@ -1,12 +1,12 @@
 // The Mpl math. Pure functions, no DOM.
 //
 // When stock drops to the Mpl, the auto order fills the gap up to Hyllstorlek,
-// rounded UP to whole packs. While waiting for the delivery (Täckdagar),
-// about Snitt/dag × Täckdagar is sold.
+// rounded UP to whole packs. While waiting for the delivery (Leveransdagar),
+// about Snitt/dag × Leveransdagar is sold.
 
 export const EPS = 1e-9;
 
-const FIELDS = ['snittPerDag', 'tackdagar', 'forpSt', 'hyllstorlek', 'faces'];
+const FIELDS = ['snittPerDag', 'leveransdagar', 'forpSt', 'hyllstorlek', 'faces'];
 const WHOLE = new Set(['forpSt', 'hyllstorlek', 'faces']);
 
 /** "1,8" / " 1.8 " → 1.8; empty, junk or negative → null. */
@@ -38,8 +38,8 @@ export function validateInputs(raw) {
 
 /** What happens to the shelf with a given Mpl. */
 export function evaluateMpl(inputs, mpl) {
-  const { snittPerDag, tackdagar, forpSt, hyllstorlek, faces } = inputs;
-  const sold = snittPerDag * tackdagar;
+  const { snittPerDag, leveransdagar, forpSt, hyllstorlek, faces } = inputs;
+  const sold = snittPerDag * leveransdagar;
   const packs = Math.ceil((hyllstorlek - mpl) / forpSt);
   const before = mpl - sold;
   // expected after the delivery; a shelf that ran empty counts as 0, not negative

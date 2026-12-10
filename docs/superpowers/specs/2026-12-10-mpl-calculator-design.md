@@ -2,6 +2,11 @@
 
 *Short design, 2026-12-10. Status: waiting for approval.*
 
+> **Update 2026-12-10:** Täckdagar is a store setting (how many days of sales the Mpl covers),
+> not the delivery time. The input is now **Leveransdagar** (days until the delivery is on the
+> shelf, default 2). The Mpl is typed directly into Parameterkontroll; UPPD TD works out
+> Täckdagar from it. Wherever this document says Täckdagar below, read Leveransdagar.
+
 ## Why
 
 In the store, the auto order refills a product when its stock drops to the

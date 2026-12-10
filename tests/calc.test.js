@@ -4,9 +4,9 @@ import {
   parseNumber, validateInputs, evaluateMpl, recommend, compareCurrent,
 } from '../src/calc.js';
 
-const nuggets = { snittPerDag: 1.8, tackdagar: 3, forpSt: 8, hyllstorlek: 18, faces: 3 };
-const inp = (snittPerDag, tackdagar, forpSt, hyllstorlek, faces) =>
-  ({ snittPerDag, tackdagar, forpSt, hyllstorlek, faces });
+const nuggets = { snittPerDag: 1.8, leveransdagar: 3, forpSt: 8, hyllstorlek: 18, faces: 3 };
+const inp = (snittPerDag, leveransdagar, forpSt, hyllstorlek, faces) =>
+  ({ snittPerDag, leveransdagar, forpSt, hyllstorlek, faces });
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 test('parseNumber accepts comma and point, rejects junk and negatives', () => {
@@ -19,14 +19,14 @@ test('parseNumber accepts comma and point, rejects junk and negatives', () => {
 });
 
 test('validateInputs reports missing and bad fields', () => {
-  const r = validateInputs({ snittPerDag: '1,8', tackdagar: '', forpSt: '8,5', hyllstorlek: '18', faces: '3' });
+  const r = validateInputs({ snittPerDag: '1,8', leveransdagar: '', forpSt: '8,5', hyllstorlek: '18', faces: '3' });
   assert.equal(r.ok, false);
-  assert.deepEqual(r.missing, ['tackdagar']);
+  assert.deepEqual(r.missing, ['leveransdagar']);
   assert.deepEqual(r.errors, ['forpSt']);
 });
 
 test('validateInputs parses a full nuggets form', () => {
-  const r = validateInputs({ snittPerDag: '1,8', tackdagar: '3', forpSt: '8', hyllstorlek: '18', faces: '3' });
+  const r = validateInputs({ snittPerDag: '1,8', leveransdagar: '3', forpSt: '8', hyllstorlek: '18', faces: '3' });
   assert.equal(r.ok, true);
   assert.deepEqual(r.inputs, nuggets);
 });
@@ -105,7 +105,13 @@ test('after delivery counts from an empty shelf, never from negative stock', () 
 });
 
 test('a number still being typed ("1," / "2.") counts as missing, not an error', () => {
-  const r = validateInputs({ snittPerDag: '1,', tackdagar: '3', forpSt: '8', hyllstorlek: '18', faces: '2.' });
+  const r = validateInputs({ snittPerDag: '1,', leveransdagar: '3', forpSt: '8', hyllstorlek: '18', faces: '2.' });
   assert.deepEqual(r.missing, ['snittPerDag', 'faces']);
   assert.deepEqual(r.errors, []);
+});
+
+test('nuggets with 2 delivery days: Mpl 10, 6,4 left before delivery', () => {
+  const r = recommend({ ...nuggets, leveransdagar: 2 });
+  assert.equal(r.recommended.mpl, 10);
+  assert.ok(near(r.recommended.before, 6.4));
 });

@@ -10,6 +10,7 @@ const COPY = {
   after: 'Efter leverans: {y} av {H}',
   range: 'Fungerar: Mpl {ranges}',
   low: 'Hyllan kan bli nästan tom innan leveransen kommer.',
+  empty: 'Hyllan blir tom innan leveransen kommer.',
   impossible: 'Ingen Mpl undviker överlager med de här siffrorna.',
   fixShelf: 'Det skulle fungera med hyllstorlek {H}.',
   fixPack: 'Det skulle fungera med förp.st {P}.',
@@ -24,11 +25,11 @@ const COPY = {
   },
 };
 
-const FIELD_IDS = ['snittPerDag', 'tackdagar', 'forpSt', 'hyllstorlek', 'faces'];
+const FIELD_IDS = ['snittPerDag', 'leveransdagar', 'forpSt', 'hyllstorlek', 'faces'];
 const LABELS = {
-  snittPerDag: 'Snitt/dag', tackdagar: 'Täckdagar', forpSt: 'Förp.St', hyllstorlek: 'Hyllstorlek', faces: 'Faces',
+  snittPerDag: 'Snitt/dag', leveransdagar: 'Leveransdagar', forpSt: 'Förp.St', hyllstorlek: 'Hyllstorlek', faces: 'Faces',
 };
-const EXAMPLES = { snittPerDag: '1,8', tackdagar: '3' };
+const EXAMPLES = { snittPerDag: '1,8', leveransdagar: '2' };
 
 function errorText(key) {
   return key in EXAMPLES
@@ -133,7 +134,8 @@ function render() {
       ? fill(COPY.range, { ranges: formatRanges(r.working) }) : '';
     el.recRange.hidden = r.working.length <= 1;
     drawShelf(inputs, e);
-    showWarning(r.status === 'low' ? COPY.low : null, 'warn');
+    const lowText = e.before <= 1e-9 ? COPY.empty : COPY.low;
+    showWarning(r.status === 'low' ? lowText : null, 'warn');
   }
 
   const current = parseNumber(el.nuvarandeMpl.value);

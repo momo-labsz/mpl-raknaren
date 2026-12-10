@@ -4,13 +4,13 @@
 
 ## Svenska
 
-**Vad den gör:** du skriver in Snitt/dag, Täckdagar, Förp.St, Hyllstorlek (eller faces × djup) och Faces från Parameterkontroll. Appen räknar ut vilken Mpl som gör att leveransen alltid får plats på hyllan, utan att hyllan blir tom innan leveransen kommer.
+**Vad den gör:** du skriver in Snitt/dag, Leveransdagar (dagar tills leveransen står på hyllan, normalt 2), Förp.St, Hyllstorlek (eller faces × djup) och Faces från Parameterkontroll. Appen räknar ut vilken Mpl som gör att leveransen alltid får plats på hyllan, utan att hyllan blir tom innan leveransen kommer.
 
 **Så väljs Mpl:**
 
 1. När saldot når Mpl beställs (Hyllstorlek − Mpl) ÷ Förp.St, **avrundat uppåt** till hela förpackningar.
-2. Medan man väntar säljs ungefär Snitt/dag × Täckdagar.
-3. En Mpl godkänns bara om allt **får plats på hyllan** när leveransen kommer, och det finns **minst en per face** kvar innan dess.
+2. Medan man väntar säljs ungefär Snitt/dag × Leveransdagar.
+3. En Mpl godkänns bara om en hel leverans **får plats på hyllan även om inget säljs** medan man väntar, och det finns **minst en per face** kvar innan dess.
 4. Av de som godkänns väljs **den lägsta**, eftersom den tål långsamma dagar bäst. Alla som fungerar visas också.
 
 Lägg till appen på hemskärmen: öppna länken i Chrome, välj ⋮, sedan **Lägg till på startskärmen**. Den fungerar sedan utan internet.
