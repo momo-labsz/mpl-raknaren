@@ -36,12 +36,12 @@ test('nuggets → Mpl 10 with the lines and range', async () => {
   assert.ok(lines.includes('Beställer 1 förp (8 st)'), lines);
   assert.ok(lines.includes('Kvar före leverans: 4,6'), lines);
   assert.ok(lines.includes('Efter leverans: 12,6 av 18'), lines);
-  assert.ok((await text('#recRange')).includes('Fungerar: Mpl 10–15'));
+  assert.equal(await page.locator('#recRange').isVisible(), false);   // only one Mpl works
 });
 
-test('current Mpl 6 gets the nearly-empty comparison', async () => {
+test('current Mpl 6 can overfill the shelf', async () => {
   await fillForm(page, { ...NUGGETS, nuvarandeMpl: '6' });
-  assert.ok((await text('#recCompare')).includes('Nuvarande Mpl 6 → hyllan nästan tom före leverans.'));
+  assert.ok((await text('#recCompare')).includes('Nuvarande Mpl 6 → upp till 4 st kan hamna ovanför hyllan.'));
 });
 
 test('faces × djup fills in hyllstorlek', async () => {
@@ -71,4 +71,10 @@ test('a bad field is named in the error', async () => {
   assert.ok(!t.includes('Förp.St'), t);
   await fillForm(page, { ...NUGGETS, forpSt: '8,5' });
   assert.ok((await text('#result')).includes('Förp.St ska vara ett helt tal, 1 eller mer.'));
+});
+
+test('several working Mpls are listed as a range', async () => {
+  // shelf 30, pack 6, few faces: 18..24 all fit a full pack and leave enough
+  await fillForm(page, { snittPerDag: '1', tackdagar: '2', forpSt: '6', hyllstorlek: '30', faces: '2' });
+  assert.ok((await text('#recRange')).includes('Fungerar: Mpl'));
 });

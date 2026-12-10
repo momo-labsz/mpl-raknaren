@@ -42,15 +42,18 @@ export function evaluateMpl(inputs, mpl) {
   const sold = snittPerDag * tackdagar;
   const packs = Math.ceil((hyllstorlek - mpl) / forpSt);
   const before = mpl - sold;
-  // a shelf can't hold less than nothing: if it ran empty, the delivery lands on an empty shelf
+  // expected after the delivery; a shelf that ran empty counts as 0, not negative
   const after = Math.max(0, before) + packs * forpSt;
+  // the overstock check assumes nothing sells while waiting: a slow week must not overfill
+  const worstAfter = mpl + packs * forpSt;
   return {
     mpl,
     packs,
     sold,
     before,
     after,
-    fits: after <= hyllstorlek + EPS,
+    worstAfter,
+    fits: worstAfter <= hyllstorlek + EPS,
     onePerFace: before >= faces - EPS,
   };
 }
@@ -98,7 +101,7 @@ export function compareCurrent(inputs, currentMpl) {
     return { verdict: 'invalid', evaluation: null, overBy: 0 };
   }
   const e = evaluateMpl(inputs, currentMpl);
-  if (!e.fits) return { verdict: 'over', evaluation: e, overBy: e.after - inputs.hyllstorlek };
+  if (!e.fits) return { verdict: 'over', evaluation: e, overBy: e.worstAfter - inputs.hyllstorlek };
   if (e.before <= EPS) return { verdict: 'empty', evaluation: e, overBy: 0 };
   if (!e.onePerFace) return { verdict: 'low', evaluation: e, overBy: 0 };
   return { verdict: 'ok', evaluation: e, overBy: 0 };

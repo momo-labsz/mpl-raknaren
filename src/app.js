@@ -17,7 +17,7 @@ const COPY = {
   errNumber: '{label} ska vara ett tal, t.ex. {ex}.',
   cmp: {
     ok: 'Nuvarande Mpl {m} fungerar.',
-    over: 'Nuvarande Mpl {m} → {x} st hamnar ovanför hyllan.',
+    over: 'Nuvarande Mpl {m} → upp till {x} st kan hamna ovanför hyllan.',
     empty: 'Nuvarande Mpl {m} → hyllan tar slut innan leveransen.',
     low: 'Nuvarande Mpl {m} → hyllan nästan tom före leverans.',
     invalid: 'Mpl måste vara mindre än hyllstorlek.',

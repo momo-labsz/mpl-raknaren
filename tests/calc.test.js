@@ -31,12 +31,13 @@ test('validateInputs parses a full nuggets form', () => {
   assert.deepEqual(r.inputs, nuggets);
 });
 
-test('evaluateMpl nuggets Mpl 6: fits but shelf nearly empty', () => {
+test('evaluateMpl nuggets Mpl 6: overfills if nothing sells (6 + 16 > 18)', () => {
   const e = evaluateMpl(nuggets, 6);
   assert.equal(e.packs, 2);
   assert.ok(near(e.before, 0.6));
   assert.ok(near(e.after, 16.6));
-  assert.equal(e.fits, true);
+  assert.equal(e.worstAfter, 22);
+  assert.equal(e.fits, false);
   assert.equal(e.onePerFace, false);
 });
 
@@ -46,17 +47,16 @@ test('evaluateMpl nuggets Mpl 9 overstocks', () => {
   assert.ok(near(e.after, 19.6));
 });
 
-test('recommend nuggets → 10, working 10..15', () => {
+test('recommend nuggets → 10, the only Mpl where a full pack fits even with no sales', () => {
   const r = recommend(nuggets);
   assert.equal(r.status, 'ok');
   assert.equal(r.recommended.mpl, 10);
-  assert.deepEqual(r.working, [10, 11, 12, 13, 14, 15]);
+  assert.deepEqual(r.working, [10]);
 });
 
-test('exact fit is not overstock (float tolerance)', () => {
-  const e = evaluateMpl(inp(2 - 1e-12, 1, 8, 18, 1), 12);
-  assert.equal(e.fits, true);
-  assert.equal(evaluateMpl(inp(0, 3, 8, 18, 1), 10).fits, true);
+test('exact fit is not overstock; Mpl near the shelf size is', () => {
+  assert.equal(evaluateMpl(inp(0, 3, 8, 18, 1), 10).fits, true);   // 10 + 8 = 18
+  assert.equal(evaluateMpl(inp(6, 3, 8, 18, 1), 17).fits, false);  // 17 + 8 = 25, sales don't make room
 });
 
 test('zero sales still gives a recommendation', () => {
@@ -75,17 +75,18 @@ test('shelf smaller than a pack is impossible, with fixes', () => {
 test('low: nothing leaves one per face, picks highest Mpl that fits', () => {
   const r = recommend(inp(3, 3, 8, 18, 10));
   assert.equal(r.status, 'low');
-  assert.equal(r.recommended.mpl, 17);
+  assert.equal(r.recommended.mpl, 10);
   assert.deepEqual(r.working, []);
 });
 
 test('compareCurrent verdicts', () => {
-  assert.equal(compareCurrent(nuggets, 6).verdict, 'low');
-  const over = compareCurrent(nuggets, 9);
+  const over = compareCurrent(nuggets, 6);
   assert.equal(over.verdict, 'over');
-  assert.ok(near(over.overBy, 1.6));
-  assert.equal(compareCurrent(nuggets, 3).verdict, 'empty');
-  assert.equal(compareCurrent(nuggets, 12).verdict, 'ok');
+  assert.equal(over.overBy, 4);                       // 6 + 16 − 18
+  assert.equal(compareCurrent(nuggets, 12).verdict, 'over');
+  assert.equal(compareCurrent(nuggets, 2).verdict, 'empty');  // 2 + 16 = 18 fits, but shelf empty while waiting
+  assert.equal(compareCurrent(inp(1.8, 3, 8, 18, 6), 10).verdict, 'low');
+  assert.equal(compareCurrent(nuggets, 10).verdict, 'ok');
   assert.equal(compareCurrent(nuggets, 18).verdict, 'invalid');
   assert.equal(compareCurrent(nuggets, 18).evaluation, null);
 });

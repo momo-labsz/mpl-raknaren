@@ -57,7 +57,7 @@ For every possible Mpl `m` from 0 to Hyllstorlek − 1:
 
 Rules:
 
-1. **Hard rule:** `after ≤ Hyllstorlek`. Every Mpl that breaks it is out.
+1. **Hard rule:** a full delivery must fit even if **nothing sells** while waiting: `Mpl + packs × Förp.St ≤ Hyllstorlek`. Every Mpl that breaks it is out. *(Changed 2026-12-10 after the owner's test: counting on sales to make room let the app suggest Mpl 17 on a shelf of 18.)*
 2. It must also leave at least one per face before the delivery (`before ≥ Faces`).
 3. Usually several Mpls pass both. Recommend the **lowest** one that does, because
    it has the most room for slow days: when less sells than usual, more is
@@ -71,11 +71,9 @@ Rules:
    pack or a bigger shelf).
 
 Checked against the real example (nuggets: 1,8 / 3 / 8 / 18 / 3 faces):
-Mpl 6 gives 2 packs, leaves about 0,6 before and 16,6 after (fits, but the
-shelf is nearly empty). Mpl 8 and 9 overstock (19,6 after Mpl 9). **Mpl 10–15
-all work** (1 pack each time). The app recommends **Mpl 10**: it leaves 4,6
-before (more than 3 faces) and 12,6 after, and even if nothing at all sold
-while waiting, 10 + 8 = 18 would still fit exactly.
+Mpl 6 orders 2 packs (16); in a slow week 6 + 16 = 22 would not fit. The app recommends
+**Mpl 10**: 1 pack, 10 + 8 = 18 fits even if nothing sells, and on average 4,6 are left
+before the delivery (more than 3 faces), 12,6 after.
 
 *Simplification:* the app assumes the order is placed when stock is exactly
 at the Mpl, and that it sells at the average rate. Real days vary (4 sold on
