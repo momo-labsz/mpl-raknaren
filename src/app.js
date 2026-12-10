@@ -138,3 +138,7 @@ function render() {
 el.form.addEventListener('input', render);
 el.form.addEventListener('submit', (ev) => ev.preventDefault());
 render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is a bonus */ });
+}
