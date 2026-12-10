@@ -1,0 +1,91 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseNumber, validateInputs, evaluateMpl, recommend, compareCurrent,
+} from '../src/calc.js';
+
+const nuggets = { snittPerDag: 1.8, tackdagar: 3, forpSt: 8, hyllstorlek: 18, faces: 3 };
+const inp = (snittPerDag, tackdagar, forpSt, hyllstorlek, faces) =>
+  ({ snittPerDag, tackdagar, forpSt, hyllstorlek, faces });
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
+test('parseNumber accepts comma and point, rejects junk and negatives', () => {
+  assert.equal(parseNumber('1,8'), 1.8);
+  assert.equal(parseNumber(' 1.8 '), 1.8);
+  assert.equal(parseNumber('16'), 16);
+  assert.equal(parseNumber(''), null);
+  assert.equal(parseNumber('abc'), null);
+  assert.equal(parseNumber('-2'), null);
+});
+
+test('validateInputs reports missing and bad fields', () => {
+  const r = validateInputs({ snittPerDag: '1,8', tackdagar: '', forpSt: '8,5', hyllstorlek: '18', faces: '3' });
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.missing, ['tackdagar']);
+  assert.deepEqual(r.errors, ['forpSt']);
+});
+
+test('validateInputs parses a full nuggets form', () => {
+  const r = validateInputs({ snittPerDag: '1,8', tackdagar: '3', forpSt: '8', hyllstorlek: '18', faces: '3' });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.inputs, nuggets);
+});
+
+test('evaluateMpl nuggets Mpl 6: fits but shelf nearly empty', () => {
+  const e = evaluateMpl(nuggets, 6);
+  assert.equal(e.packs, 2);
+  assert.ok(near(e.before, 0.6));
+  assert.ok(near(e.after, 16.6));
+  assert.equal(e.fits, true);
+  assert.equal(e.onePerFace, false);
+});
+
+test('evaluateMpl nuggets Mpl 9 overstocks', () => {
+  const e = evaluateMpl(nuggets, 9);
+  assert.equal(e.fits, false);
+  assert.ok(near(e.after, 19.6));
+});
+
+test('recommend nuggets → 10, working 10..15', () => {
+  const r = recommend(nuggets);
+  assert.equal(r.status, 'ok');
+  assert.equal(r.recommended.mpl, 10);
+  assert.deepEqual(r.working, [10, 11, 12, 13, 14, 15]);
+});
+
+test('exact fit is not overstock (float tolerance)', () => {
+  const e = evaluateMpl(inp(2 - 1e-12, 1, 8, 18, 1), 12);
+  assert.equal(e.fits, true);
+  assert.equal(evaluateMpl(inp(0, 3, 8, 18, 1), 10).fits, true);
+});
+
+test('zero sales still gives a recommendation', () => {
+  const r = recommend(inp(0, 3, 8, 18, 3));
+  assert.equal(r.status, 'ok');
+  assert.equal(r.recommended.mpl, 10);
+  assert.deepEqual(r.working, [10]);
+});
+
+test('shelf smaller than a pack is impossible, with fixes', () => {
+  const r = recommend(inp(0, 2, 8, 6, 1));
+  assert.equal(r.status, 'impossible');
+  assert.deepEqual(r.fix, { hyllstorlek: 9, forpSt: 5 });
+});
+
+test('low: nothing leaves one per face, picks highest Mpl that fits', () => {
+  const r = recommend(inp(3, 3, 8, 18, 10));
+  assert.equal(r.status, 'low');
+  assert.equal(r.recommended.mpl, 17);
+  assert.deepEqual(r.working, []);
+});
+
+test('compareCurrent verdicts', () => {
+  assert.equal(compareCurrent(nuggets, 6).verdict, 'low');
+  const over = compareCurrent(nuggets, 9);
+  assert.equal(over.verdict, 'over');
+  assert.ok(near(over.overBy, 1.6));
+  assert.equal(compareCurrent(nuggets, 3).verdict, 'empty');
+  assert.equal(compareCurrent(nuggets, 12).verdict, 'ok');
+  assert.equal(compareCurrent(nuggets, 18).verdict, 'invalid');
+  assert.equal(compareCurrent(nuggets, 18).evaluation, null);
+});
